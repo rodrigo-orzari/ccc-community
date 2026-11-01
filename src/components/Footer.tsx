@@ -23,6 +23,22 @@ export default function Footer() {
           >
             GitHub
           </a>
+          <a
+            href="https://x.com/CompCloudCosts"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-black dark:hover:text-white transition-colors"
+          >
+            X
+          </a>
+          <a
+            href="https://www.instagram.com/compcloudcosts/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-black dark:hover:text-white transition-colors"
+          >
+            Instagram
+          </a>
           <Link href="/methodology" className="hover:text-black dark:hover:text-white transition-colors">
             Methodology
           </Link>
