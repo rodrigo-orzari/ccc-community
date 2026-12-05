@@ -45,6 +45,7 @@ export default function Footer() {
           >
             comparecloudcosts.com
           </a>
+          {' · '}Designed for deployment on AWS Amplify
         </div>
         <div className="text-[9px] text-[#a3a3a3] dark:text-[#737373]">
           Prices are directional and provided for comparison only; verify at the source before committing. Only generally available (GA) products are priced. · Catalog snapshot: {snapshotDate}

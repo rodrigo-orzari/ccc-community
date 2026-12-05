@@ -901,17 +901,40 @@ export default function Dashboard() {
 
         <main className="flex-1 min-w-0 lg:overflow-hidden flex flex-col bg-[#f7f8ff] dark:bg-[#06060f]">
           <div className="px-4 py-2 lg:px-6 border-b border-[#dde0f0] dark:border-[#1e1e38] bg-[#eef0fc]/60 dark:bg-[#0c0c1e] text-[11px] text-[#525252] dark:text-[#a3a3a3] flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <span>
-              The full Compare Cloud Costs — all providers, the AI Architect, and the MCP server — lives at{' '}
-              <a
-                href="https://comparecloudcosts.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#2563eb] dark:text-[#818cf8] hover:underline"
-              >
-                comparecloudcosts.com
-              </a>
-            </span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                The full Compare Cloud Costs — all providers, the AI Architect, and the MCP server — lives at{' '}
+                <a
+                  href="https://comparecloudcosts.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#2563eb] dark:text-[#818cf8] hover:underline"
+                >
+                  comparecloudcosts.com
+                </a>
+              </span>
+              <span className="text-[#c3c8e8] dark:text-[#262640]">|</span>
+              <span>
+                <strong>Deploy your own on AWS Amplify</strong> — static-ready in minutes:{' '}
+                <a
+                  href="https://aws.amazon.com/free/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#2563eb] dark:text-[#818cf8] hover:underline"
+                >
+                  Create a free AWS account
+                </a>
+                {' · '}
+                <a
+                  href="https://docs.amplify.aws/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#2563eb] dark:text-[#818cf8] hover:underline"
+                >
+                  Amplify documentation
+                </a>
+              </span>
+            </div>
             <span className="flex items-center gap-3 text-[11px] font-medium">
               <Link href="/categories" className="hover:text-black dark:hover:text-white transition-colors">
                 Categories
