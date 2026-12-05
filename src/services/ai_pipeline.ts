@@ -1,4 +1,4 @@
-import type { Sql } from 'postgres';
+type Sql = any;
 import { BaseAdapter, PricingRecord, PricingPipeline } from './pricing_pipeline';
 import { AI_MODELS } from '../config/ai_models';
 import { DigitalOceanGenAIAPI } from '../scrapers/ai_models/digitalocean_genai_api';

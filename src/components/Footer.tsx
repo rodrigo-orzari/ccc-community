@@ -2,18 +2,21 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { getCatalogMetadata } from '@/lib/catalog';
 
-// Community-edition override — no sponsorship/premium concepts apply to a
-// self-hosted instance, and Blog/Docs/Sign-in aren't included in this
-// edition's routes. See scripts/export-community.mjs for how this file gets
-// applied over the copy from ccc's own Footer.tsx.
 export default function Footer() {
+  const { generated_at } = getCatalogMetadata();
+  const snapshotDate = generated_at ? generated_at.slice(0, 10) : 'unknown';
+
   return (
     <footer className="border-t border-[#e5e5e5] dark:border-[#262626] bg-[#fcfcfc] dark:bg-[#050505] py-3 px-4 shrink-0 z-20 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto flex flex-col items-center justify-center gap-2">
+      <div className="max-w-7xl mx-auto flex flex-col items-center justify-center gap-1.5 text-center">
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px] font-medium text-[#737373] dark:text-[#a3a3a3]">
-          <Link href="/about" className="hover:text-black dark:hover:text-white transition-colors">
-            About
+          <Link href="/categories" className="hover:text-black dark:hover:text-white transition-colors">
+            Categories
+          </Link>
+          <Link href="/providers" className="hover:text-black dark:hover:text-white transition-colors">
+            Providers
           </Link>
           <a
             href="https://github.com/rodrigo-orzari/ccc-community"
@@ -24,36 +27,27 @@ export default function Footer() {
             GitHub
           </a>
           <a
-            href="https://x.com/CompCloudCosts"
+            href="https://comparecloudcosts.com"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-black dark:hover:text-white transition-colors"
           >
-            X
+            comparecloudcosts.com
           </a>
+        </div>
+        <div className="text-[10px] text-[#737373] dark:text-[#a3a3a3]">
+          Community edition of Compare Cloud Costs — the full product lives at{' '}
           <a
-            href="https://www.instagram.com/compcloudcosts/"
+            href="https://comparecloudcosts.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-black dark:hover:text-white transition-colors"
+            className="underline hover:text-black dark:hover:text-white"
           >
-            Instagram
+            comparecloudcosts.com
           </a>
-          <Link href="/methodology" className="hover:text-black dark:hover:text-white transition-colors">
-            Methodology
-          </Link>
-          <Link href="/privacy" className="hover:text-black dark:hover:text-white transition-colors">
-            Privacy
-          </Link>
-          <Link href="/status" className="hover:text-black dark:hover:text-white transition-colors">
-            Status
-          </Link>
-          <Link href="/terms" className="hover:text-black dark:hover:text-white transition-colors">
-            Terms
-          </Link>
         </div>
         <div className="text-[9px] text-[#a3a3a3] dark:text-[#737373]">
-          Compare Cloud Costs — Community Edition. Licensed under AGPL-3.0.
+          Prices are directional and provided for comparison only; verify at the source before committing. Only generally available (GA) products are priced. · Catalog snapshot: {snapshotDate}
         </div>
       </div>
     </footer>

@@ -1,22 +1,14 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import './globals.css';
 import Providers from './providers';
-
-import { DigitalOceanReferralModal } from '@/components';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://comparecloudcosts.com'),
   title: {
-    // Naming the six IaaS providers implied the list was complete; the catalogue
-    // covers 14 (six hyperscalers plus OpenAI, Anthropic, Cloudflare and five
-    // vector-database vendors). "& 11 More" keeps the high-volume keywords
-    // (AWS/Azure/GCP pricing) without overstating coverage. Length matters here:
-    // the previous title ran 69 chars and Google truncates SERP titles near 60.
-    default: 'Compare Cloud Costs - AWS, Azure, GCP & 11 More Providers',
+    default: 'Compare Cloud Costs - Community Edition',
     template: '%s | Compare Cloud Costs',
   },
-  description: 'Compare pricing across AWS, Azure, Google Cloud, Oracle, DigitalOcean, Alibaba Cloud, and Cloudflare. AI models, vector databases, compute, storage, and networking—all normalized side-by-side.',
+  description: 'Compare pricing across AWS, Azure, Google Cloud, Oracle, DigitalOcean, and Alibaba Cloud across 12 core cloud categories.',
   keywords: [
     'Cloud Computing',
     'AWS Pricing',
@@ -140,20 +132,10 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <Script id="clarity-script" strategy="afterInteractive">
-          {`
-            (function(c,l,a,r,i,t,y){
-                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-            })(window, document, "clarity", "script", "x5qbwzlke6");
-          `}
-        </Script>
       </head>
       <body className="bg-white dark:bg-[#000000] text-[#171717] dark:text-[#e5e7eb] min-h-screen">
         <Providers>
           {children}
-          <DigitalOceanReferralModal />
         </Providers>
       </body>
     </html>

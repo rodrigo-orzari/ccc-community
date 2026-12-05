@@ -1,4 +1,4 @@
-import type { Sql } from 'postgres';
+type Sql = any;
 import { BaseAdapter, PricingRecord, PricingPipeline } from './pricing_pipeline';
 import { AWSLambdaLiveAdapter, GCPCloudRunLiveAdapter, AzureFunctionsLiveAdapter } from './serverless_adapters_live';
 import {

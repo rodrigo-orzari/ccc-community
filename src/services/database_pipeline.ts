@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { Sql } from 'postgres';
+type Sql = any;
 import { BaseAdapter, PricingRecord, PricingPipeline, fetchWithRetry, sleep, AZURE_RETAIL_API_PAGE_DELAY_MS, AZURE_RETAIL_API_REGION_DELAY_MS } from './pricing_pipeline';
 import { fetchOracleCatalog, findPrice, nameIncludes } from './oracle_price_list';
 import {

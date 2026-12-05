@@ -2,7 +2,6 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
-import { flushQueuedBeacons } from '@/lib/reliableBeacon';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient({
@@ -26,10 +25,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       } catch (_) {}
     };
     syncTheme();
-
-    // Retry any feature-usage/feature-feedback beacons that failed to send on
-    // an earlier page — see reliableBeacon.ts for why this exists.
-    flushQueuedBeacons();
 
     try {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');

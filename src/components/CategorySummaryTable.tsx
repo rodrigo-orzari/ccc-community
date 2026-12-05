@@ -24,14 +24,15 @@ export default function CategorySummaryTable({ data, activeProductType, loading 
     for (const record of data) {
       const price = parseFloat(record.price_per_unit);
       if (Number.isNaN(price)) continue;
-      const existing = cheapestByProvider.get(record.provider);
+      const key = (record as any).provider_slug || record.provider.toLowerCase();
+      const existing = cheapestByProvider.get(key);
       if (!existing || price < parseFloat(existing.price_per_unit)) {
-        cheapestByProvider.set(record.provider, record);
+        cheapestByProvider.set(key, record);
       }
     }
     return providers
       .filter(p => !p.soon)
-      .map(p => ({ provider: p, record: cheapestByProvider.get(p.id) }))
+      .map(p => ({ provider: p, record: cheapestByProvider.get(p.id) || cheapestByProvider.get(p.name.toLowerCase()) }))
       .filter(r => r.record);
   }, [data, providers]);
 

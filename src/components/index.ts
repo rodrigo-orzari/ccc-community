@@ -1,5 +1,5 @@
 export { default as ProductTypeSelector } from './ProductTypeSelector';
-export { default as Sidebar, PRODUCT_TYPE_ICONS, PRODUCT_TYPE_LABELS, EXTRA_LINK_ICONS } from './Sidebar';
+export { default as Sidebar, PRODUCT_TYPE_ICONS, PRODUCT_TYPE_LABELS } from './Sidebar';
 export { default as ProviderCards } from './ProviderCards';
 export { default as TableToolbar } from './TableToolbar';
 export { default as PricingTable } from './PricingTable';
@@ -22,8 +22,3 @@ export type {
   RadioFilterSectionProps,
   ActiveFilterChip,
 } from './FilterControls';
-
-export { DigitalOceanReferralModal } from './DigitalOceanReferralModal';
-export { DonationModal } from './DonationModal';
-export { CopyHeading } from './CopyHeading';
-export { FeedbackToast } from './FeedbackToast';

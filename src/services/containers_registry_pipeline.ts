@@ -1,4 +1,4 @@
-import type { Sql } from 'postgres';
+type Sql = any;
 import { PricingPipeline, type PricingRecord } from './pricing_pipeline';
 
 export class ContainersRegistryPricingPipeline extends PricingPipeline {

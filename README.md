@@ -4,32 +4,35 @@
 
 # Compare Cloud Costs — Community Edition
 
-An open-source, self-hostable cloud pricing comparison application. Compares pricing across **AWS, Azure, GCP, Oracle Cloud, DigitalOcean, and Alibaba Cloud** across 12 core product categories — compute VMs, databases, serverless, containers, networking, storage, data analytics, AI models, and app hosting.
+An open-source, static-first cloud pricing comparison app across the **6 core clouds** — **AWS, Azure, Google Cloud (GCP), Oracle Cloud, DigitalOcean, and Alibaba Cloud** — covering **12 product categories** (Artificial Intelligence, App Hosting, Containers, Data & Analytics, Databases, GPU, Integration, Networking, Security & Identity, Serverless, Storage, and Virtual Machines).
 
-This is the community edition of [Compare Cloud Costs](https://comparecloudcosts.com). It covers core multi-cloud pricing comparisons and ingestion pipelines for independent deployment in your own environment.
+> **The full Compare Cloud Costs — all providers, the AI Architect, and the MCP server — lives at [comparecloudcosts.com](https://comparecloudcosts.com).**
+
+This community edition is a self-contained static Next.js app backed by a single JSON snapshot (`src/data/catalog.json`). No database, no backend server, and no environment variables are required to build or run it.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P["Refresh Pipelines<br/>(npm run refresh)"] --> J["src/data/catalog.json"]
+  J --> N["Static Next.js App<br/>(output: export -> out/)"]
+  N --> A["AWS Amplify Hosting"]
+  A --> V["Visitor"]
+```
 
 ---
 
 ## Prerequisites
 
 - **Node.js**: v18.0.0 or higher (v20+ recommended)
-- **PostgreSQL**: v14.0 or higher
-- **System Memory**: 2 GB RAM minimum (4 GB recommended if running Playwright live scrapers)
+
+No PostgreSQL, no Docker, and no `.env` file are needed to run or deploy the app.
 
 ---
 
-## Stack
-
-- **Framework**: Next.js 16 (App Router) + React 19 + TypeScript
-- **Database**: PostgreSQL via `postgres` (postgres.js)
-- **Styling**: Vanilla CSS + Tailwind CSS v4
-- **Ingestion**: Node.js pipelines + Playwright headless scrapers
-
----
-
-## Quick Start & Installation
-
-### 1. Clone & Install Dependencies
+## Quick Start (Local)
 
 ```bash
 git clone https://github.com/rodrigo-orzari/ccc-community.git
@@ -37,88 +40,68 @@ cd ccc-community
 npm install
 ```
 
-### 2. Configure Environment Variables
-
-Copy `.env.example` to `.env`:
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` and set your Postgres connection string:
-
-```env
-DATABASE_URL=postgresql://user:password@localhost:5432/ccc_community
-```
-
-### 3. Initialize the Database Schema
-
-Create your database and run the schema file:
-
-```bash
-createdb ccc_community
-psql "$DATABASE_URL" -f src/db/schema.sql
-```
-
-### 4. Populate Pricing Data
-
-Populate pricing records using one of two ingestion options:
-
-- **One-off Ingestion Pipeline** (runs all category scrapers and normalizes SKUs):
-  ```bash
-  npm run ingest
-  ```
-- **Automated Background Worker** (runs an initial fetch on startup and refreshes pricing weekly):
-  ```bash
-  npm run worker
-  ```
-
-### 5. Launch the Application
+Run the development server:
 
 ```bash
 npm run dev
 ```
 
-Visit [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## Production Deployment
-
-To build and run in production mode:
+Or build the static site and serve `out/`:
 
 ```bash
 npm run build
-npm run start
+npx serve out
 ```
 
+Visit [http://localhost:3000](http://localhost:3000).
+
 ---
 
-## Environment Variables Reference
+## Deploy Your Own on AWS Amplify ($0 Free Tier)
+
+```mermaid
+flowchart LR
+  F["1. Fork Repo on GitHub"] --> C["2. Connect Repo in Amplify Console"]
+  C --> B["3. Build & Export out/<br/>(via amplify.yml)"]
+  B --> L["4. Live Amplify URL"]
+```
+
+Follow these numbered steps to deploy your own copy in under 3 minutes (running cost: **$0 on the AWS Amplify free tier**):
+
+1. **Fork the repository**: Open [github.com/rodrigo-orzari/ccc-community](https://github.com/rodrigo-orzari/ccc-community) and click **Fork** → **Create fork** to copy it to your GitHub account.
+2. **Open AWS Amplify**: Sign in to the AWS Management Console, search for **AWS Amplify**, and open it.
+3. **Create a new app**: Click **Create new app** (or **Deploy an app**).
+4. **Choose GitHub**: Select **GitHub** as your Git provider and click **Next**.
+5. **Authorize & pick your fork**: Authorize AWS Amplify to access GitHub if prompted, select your forked `ccc-community` repository and the `main` branch, and click **Next**.
+6. **Confirm build settings**: Amplify automatically detects `amplify.yml` at the repository root (`npm ci` → `npm run build` → `out/`). Leave all defaults as-is, do **not** add any environment variables, and click **Next**.
+7. **Deploy**: Review the summary and click **Save and deploy**.
+8. **Open your live site**: Wait ~1–2 minutes for the Provision → Build → Deploy steps to turn green, then click the generated `https://main.<app-id>.amplifyapp.com` domain link.
+
+---
+
+## Refreshing `src/data/catalog.json`
+
+The repository ships with a pre-built `src/data/catalog.json` snapshot so the app works immediately out of the box.
+
+To regenerate and overwrite `src/data/catalog.json` from the provider pipelines:
+
+```bash
+npm run refresh
+```
+
+- Public pricing endpoints (AWS, Azure, Oracle) are fetched directly.
+- Where a provider API requires credentials or headless scraping, `npm run refresh` automatically falls back to the repository's static config.
+
+### Optional Refresh-Time Environment Variables
+
+These tokens are **only needed to refresh the data (`npm run refresh`), never to run or build the app**. See `.env.example`:
 
 | Variable | Required | Description |
-| :--- | :--- | :--- |
-| `DATABASE_URL` | **Yes** | PostgreSQL connection string (e.g. `postgresql://user:pass@host:5432/dbname`) |
-| `DATABASE_CA_CERT` | No | Base64-encoded TLS CA certificate if using managed Postgres requiring custom SSL |
-| `DIGITALOCEAN_API_TOKEN` | No | Enables live DigitalOcean API pricing fetch (falls back to static config if omitted) |
-| `ALIBABA_ACCESS_KEY_ID` | No | Enables live Alibaba Cloud API pricing fetch |
-| `ALIBABA_ACCESS_KEY_SECRET` | No | Secret key for Alibaba Cloud API pricing pipeline |
-| `GCP_BILLING_API_KEY` | No | Enables live Google Cloud Billing Catalog API fetch |
-| `ADMIN_API_KEY` | No | Secret key for custom administrative API endpoints |
-
----
-
-## What's Included vs. Hosted Edition
-
-| Feature | Community Edition | Hosted / Premium |
-| :--- | :---: | :---: |
-| **Multi-Cloud Pricing Comparison Tables** | ✅ | ✅ |
-| **Provider Pricing Pipelines & Scrapers** | ✅ | ✅ |
-| **12 Core Categories & Filtering** | ✅ | ✅ |
-| **Self-Hostable PostgreSQL Backend** | ✅ | ✅ |
-| **Bring Your Cloud (Estimate / Bill / Architecture / CLI Inventory)** | ❌ | ✅ |
-| **Datacenters & Compliance Mapping** | ❌ | ✅ |
-| **Workload Blueprint Generator** | ❌ | ✅ |
+| :--- | :---: | :--- |
+| `DIGITALOCEAN_API_TOKEN` | No | Enables live DigitalOcean API pricing during `npm run refresh` |
+| `ALIBABA_ACCESS_KEY_ID` | No | Enables live Alibaba Cloud BSS OpenAPI pricing during `npm run refresh` |
+| `ALIBABA_ACCESS_KEY_SECRET` | No | Secret key paired with `ALIBABA_ACCESS_KEY_ID` |
+| `GCP_BILLING_API_KEY` | No | Enables live Google Cloud Billing Catalog API pricing during `npm run refresh` |
 
 ---
 

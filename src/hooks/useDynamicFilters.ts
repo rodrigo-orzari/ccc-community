@@ -1,16 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import * as config from '@/config';
+import { getDynamicFiltersFromCatalog } from '@/lib/catalog';
 
 export function useDynamicFilters() {
-  const { data: dynamicData, isLoading } = useQuery({
-    queryKey: ['dynamic-filters'],
-    queryFn: async () => {
-      const res = await fetch('/api/filters');
-      if (!res.ok) throw new Error('Failed to fetch filters');
-      return res.json();
-    },
-    staleTime: 600000, // 10 minutes
-  });
+  const dynamicData = useMemo(() => getDynamicFiltersFromCatalog(), []);
+  const isLoading = false;
 
   // Merge dynamic data with static config.
   //

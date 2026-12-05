@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { Sql } from 'postgres';
+type Sql = any;
 import { ORACLE_INSTANCES, ORACLE_REGION, ORACLE_GEOGRAPHY } from '../config/oracle_instances';
 import { fetchOracleCatalog, findPrice, nameIncludes, OracleProduct } from './oracle_price_list';
 import { buildSignedUrl } from './alibaba_signer';
@@ -9,7 +9,6 @@ import { DigitalOceanDropletsScraper } from '../scrapers/digitalocean_droplets.t
 import { GCP_INSTANCES, GCP_REGION, GCP_GEOGRAPHY } from '../config/gcp_instances.ts';
 import { fetchGcpComputeRates, gcpFamilyOf, gcpGpuModelOf } from './gcp_compute_rates';
 import { PROVIDERS } from '../config/index.ts';
-import { saveNormalizedPricingBatch } from './normalized_pricing.ts';
 import {
   classifyAwsGpu, classifyAzureGpu, classifyGcpGpu, classifyOracleGpu,
   classifyAlibabaGpu, classifyDigitalOceanGpu, GPU_MODEL_SPECS,
@@ -739,8 +738,13 @@ export class DigitalOceanAdapter extends BaseAdapter {
 
   private async fetchFromScraper(): Promise<PricingRecord[]> {
     console.log(`Fetching DigitalOcean pricing (from Playwright Scraper)...`);
-    const scraper = new DigitalOceanDropletsScraper();
-    const scrapedInstances = await scraper.run();
+    let scrapedInstances: any[] = [];
+    try {
+      const scraper = new DigitalOceanDropletsScraper();
+      scrapedInstances = await scraper.run();
+    } catch (err: any) {
+      console.warn(`⚠️  DigitalOcean scraper unavailable (${err?.message?.split('\n')[0] || err}) — using static config.`);
+    }
     
     // Merge scraped instances with static config instances (so we keep static GPU instances)
     const combinedMap = new Map<string, any>();
@@ -1132,49 +1136,6 @@ export class PricingPipeline {
       // the figure the "✅ Saved N records" line below already prints, so the
       // summary and the per-provider line can no longer disagree.
       insertedCount = rowsToInsert.length;
-
-      // 6. Mirror into the normalized catalog used by the Premium features.
-      // Only anchor regions are projected: sku_catalog/regional_prices exist to
-      // serve spec-level cross-cloud matching, and non-anchor regions are
-      // resolved at query time via regional_modifiers rather than stored. If a
-      // provider has no anchors configured yet, project everything rather than
-      // dropping the provider from the premium catalog entirely.
-      const anchorRows = await sql`
-        SELECT id FROM regions WHERE provider_id = ${providerId} AND is_anchor = TRUE
-      `;
-      const anchorRegionIds = new Set<number>(anchorRows.map((r: any) => r.id));
-
-      // Built from `records` rather than `rowsToInsert`: the latter has already
-      // wrapped attributes in sql.json() for the bulk insert, and that wrapper
-      // cannot be re-serialized by the normalized writer.
-      const normalizedRows = records
-        .map(r => {
-          const attrs: Record<string, any> = { ...r.attributes };
-          if (r.supportedLanguages && r.supportedLanguages.length > 0) {
-            attrs.supportedLanguages = r.supportedLanguages;
-          }
-          return {
-            serviceId: serviceId as number,
-            regionId: regionMap.get(r.region) as number,
-            instanceType: r.instanceType,
-            vcpus: r.vcpus,
-            memoryGb: r.memoryGb,
-            arch: r.arch,
-            os: r.os,
-            cpuVendor: r.cpuVendor,
-            gpuCount: r.gpuCount,
-            attributes: Object.keys(attrs).length > 0 ? attrs : null,
-            pricePerUnit: r.price,
-            unit: r.unit,
-          };
-        })
-        .filter(r => r.instanceType && r.regionId != null)
-        .filter(r => anchorRegionIds.size === 0 || anchorRegionIds.has(r.regionId));
-
-      if (normalizedRows.length > 0) {
-        const norm = await saveNormalizedPricingBatch(sql, normalizedRows);
-        console.log(`   ↳ normalized: ${norm.skus} SKUs / ${norm.prices} anchor prices${norm.skipped > 0 ? ` (${norm.skipped} skipped)` : ''}`);
-      }
 
       const hasLive = records.some(r => (r.dataSource ?? dataSource) === 'live_api');
       const hasStatic = records.some(r => (r.dataSource ?? dataSource) === 'static_config');

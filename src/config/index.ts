@@ -1,5 +1,3 @@
-import type { SponsorSlot } from '@/types';
-
 // Geographic regions
 export const GEOGRAPHIES = ['N. America', 'S. America', 'W. Europe', 'N. Europe', 'Mid East & Africa', 'Asia Pacific', 'Australia'];
 
@@ -173,33 +171,9 @@ export const PROVIDERS: { id: string; name: string; color: string; soon?: boolea
   { id: 'digitalocean', name: 'DigitalOcean', color: '#0069FF', providerType: 'hyperscaler' },
   { id: 'gcp', name: 'Google', color: '#34A853', providerType: 'hyperscaler' },
   { id: 'oracle', name: 'Oracle', color: '#F80000', providerType: 'hyperscaler' },
-  { id: 'anthropic', name: 'Anthropic', color: '#CC9D87', providerType: 'specialized' },
-  { id: 'chroma', name: 'Chroma', color: '#FF4F00', providerType: 'specialized' },
-  { id: 'cloudflare', name: 'Cloudflare', color: '#F38020', providerType: 'specialized' },
-  { id: 'milvus', name: 'Milvus', color: '#00D2D3', providerType: 'specialized' },
-  { id: 'openai', name: 'OpenAI', color: '#10A37F', providerType: 'specialized' },
-  { id: 'pinecone', name: 'Pinecone', color: '#3B1CFF', providerType: 'specialized' },
-  { id: 'qdrant', name: 'Qdrant', color: '#FF004E', providerType: 'specialized' },
-  { id: 'radium', name: 'Radium', color: '#7C3AED', providerType: 'specialized' },
-  { id: 'weaviate', name: 'Weaviate', color: '#2DCA73', providerType: 'specialized' },
 ];
 
-// Providers that only belong to specific product categories. The six hyperscalers
-// (aws/azure/gcp/oracle/digitalocean/alibaba) are intentionally omitted here,
-// meaning "available in every category". A provider listed below only shows its
-// filter button + summary card on the categories it actually offers. Keep this in
-// sync with the ingest pipelines when a niche provider gains data in a new category.
-export const PROVIDER_CATEGORY_SCOPE: Record<string, string[]> = {
-  openai: ['ai'],
-  anthropic: ['ai'],
-  radium: ['ai'],
-  pinecone: ['database'],
-  milvus: ['database'],
-  qdrant: ['database'],
-  weaviate: ['database'],
-  chroma: ['database'],
-  cloudflare: ['networking', 'app-hosting', 'security'],
-};
+export const PROVIDER_CATEGORY_SCOPE: Record<string, string[]> = {};
 
 // Returns the providers applicable to a given product type. Filter buttons and the
 // summary provider cards should only render these so users never see a provider
@@ -288,13 +262,3 @@ export const SECURITY_SERVICE_GROUPS: { label: string; services: string[] }[] = 
   { label: 'Network Security', services: ['Web Application Firewall', 'DDoS Protection', 'Bot Management', 'Zero Trust', 'Threat Detection'] },
   { label: 'Identity & Encryption', services: ['Identity & Access Management (IAM)', 'Key Management Service (KMS)', 'SSL/TLS'] },
 ];
-
-// --- SPONSORSHIP ---
-// Site-wide sponsor slots (Datacenters page, Workloads listing page). Per-workload
-// slots live on each entry in WORKLOADS (src/config/workloads.ts) via `sponsor`.
-// Set to a SponsorSlot to go live; leave null and the page shows the "become a
-// sponsor" pitch box instead. Image spec: 1200×200 (6:1) — see /docs "Advertising with us".
-export const DATACENTERS_SPONSOR: SponsorSlot | null = null;
-export const WORKLOADS_LISTING_SPONSOR: SponsorSlot | null = null;
-export const CERTIFICATIONS_SPONSOR: SponsorSlot | null = null;
-export const STATUS_SPONSOR: SponsorSlot | null = null;

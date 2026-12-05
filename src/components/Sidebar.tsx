@@ -15,17 +15,12 @@ import {
   Zap,
   HardDrive,
   Server,
-  ScrollText,
-  Building2,
   ChevronsLeft,
   ChevronsRight,
   Menu,
   X,
-  Receipt,
-  Calculator,
-  Layers,
-  PieChart,
-  Bot,
+  LayoutGrid,
+  Cloud,
 } from 'lucide-react';
 import type { ProductType } from '@/types';
 
@@ -46,15 +41,6 @@ const PRODUCT_TYPES: { id: ProductType; label: string; icon: React.ComponentType
   { id: 'vm', label: 'Virtual Machines', icon: Server },
 ];
 
-const EXTRA_LINKS: { id: string; label: string; href: string; icon: React.ComponentType<{ size?: number }> }[] = [
-  { id: 'compliance', label: 'Compliance', href: '/compliance', icon: ScrollText },
-  { id: 'datacenters', label: 'Datacenters', href: '/datacenters', icon: Building2 },
-  { id: 'workloads', label: 'Workloads', href: '/workloads', icon: Package },
-];
-
-// Shared icon set so every page that used to show the old emoji per category/link
-// can render the exact same icon as the sidebar, keeping the whole site consistent.
-// Keyed by ProductType id (product categories) plus the extra link ids.
 export type IconComponent = React.ComponentType<React.SVGProps<SVGSVGElement> & { size?: number }>;
 
 export const PRODUCT_TYPE_ICONS: Record<ProductType, IconComponent> = {
@@ -72,9 +58,6 @@ export const PRODUCT_TYPE_ICONS: Record<ProductType, IconComponent> = {
   vm: Server,
 };
 
-// Same keying as PRODUCT_TYPE_ICONS, split out so pages that need the label
-// alone (e.g. a workloads category filter) don't have to import icon
-// components just to read display names.
 export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
   ai: 'Artificial Intelligence',
   'app-hosting': 'App Hosting',
@@ -90,14 +73,8 @@ export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
   vm: 'Virtual Machines',
 };
 
-export const EXTRA_LINK_ICONS: Record<string, IconComponent> = {
-  compliance: ScrollText,
-  datacenters: Building2,
-  workloads: Package,
-};
-
 interface SidebarProps {
-  activeProductType?: ProductType | null;
+  activeProductType?: ProductType | 'categories' | 'providers' | null;
   onProductTypeChange?: (type: ProductType) => void;
 }
 
@@ -233,21 +210,8 @@ export default function Sidebar({ activeProductType, onProductTypeChange }: Side
 
         <div className="h-px bg-[#c3c8e8] dark:bg-[#1e1e38] my-2 mx-1" />
 
-        {EXTRA_LINKS.map(link =>
-          renderLink(link.id, link.label, link.href, link.icon, activeProductType === (link.id as any))
-        )}
-
-        <div className="h-px bg-[#c3c8e8] dark:bg-[#1e1e38] my-2 mx-1" />
-
-        {/* Ordered alphabetically by label (Agent, Architecture, BI, Bill,
-            Estimate). Architecture/BI/Agent are still announcement-only —
-            text/promo pages with a Soon badge, no widget. Bill and Estimate
-            are both live and open — no `soon` flag. */}
-        {renderLink('agent', 'Bring your Agent', '/bringyouragent', Bot, activeProductType === ('agent' as any), undefined, true, false, true)}
-        {renderLink('architecture', 'Bring your Architecture', '/bringyourarchitecture', Layers, activeProductType === ('architecture' as any), undefined, true, false, true)}
-        {renderLink('bi', 'Bring your BI', '/bringyourbi', PieChart, activeProductType === ('bi' as any), undefined, true, false, true)}
-        {renderLink('bill', 'Bring your Bill', '/bringyourbill', Receipt, activeProductType === ('bill' as any), undefined, false, false, true)}
-        {renderLink('estimate', 'Bring your Estimate', '/bringyourestimate', Calculator, activeProductType === ('estimate' as any), undefined, false, false, true)}
+        {renderLink('categories', 'All Categories', '/categories', LayoutGrid, activeProductType === 'categories')}
+        {renderLink('providers', 'Providers', '/providers', Cloud, activeProductType === 'providers')}
       </nav>
     </>
   );

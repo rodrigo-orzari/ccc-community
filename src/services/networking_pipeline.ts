@@ -1,4 +1,4 @@
-import type { Sql } from 'postgres';
+type Sql = any;
 import { ensureProviderId } from './pricing_pipeline.ts';
 
 const STATIC_NETWORKING_PRICING = [

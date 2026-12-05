@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect, useCallback, useMemo, useRef, useDeferredValue } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from "next/navigation";
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import type { ProductType, PricingRecord } from '@/types';
 import {
   Sidebar,
@@ -14,11 +12,16 @@ import {
   Footer,
   ChartsView,
   CategorySummaryTable,
-  FeedbackToast,
 } from '@/components';
 import { useDynamicFilters } from '@/hooks/useDynamicFilters';
 import * as staticConfig from '@/config';
 import { getExportDisclaimerCsvRows } from '@/lib/exportDisclaimer';
+import {
+  queryHealthSnapshot,
+  queryPricingCounts,
+  queryFacetCounts,
+  queryPricingRecords,
+} from '@/lib/catalog';
 
 export default function Dashboard() {
   const config = useDynamicFilters();
@@ -32,6 +35,10 @@ export default function Dashboard() {
       if (product) {
         // Handle the mapping from 'compute' back to 'vm'
         setActiveProductType(product === 'compute' ? 'vm' : product as ProductType);
+      }
+      const providerParam = params.get('provider');
+      if (providerParam) {
+        setSelectedProviders(providerParam.split(',').map(s => s.trim()).filter(Boolean));
       }
     }
   }, []);
@@ -463,88 +470,65 @@ export default function Dashboard() {
 
   const debouncedParamsString = useDeferredValue(searchParams.toString());
 
-  // Filtering is additive: an empty selection in any facet means "no constraint",
-  // not "no results" — buildPricingFilters() simply omits that WHERE clause. The
-  // previous ~118-line guard here existed only to block the fetch when the user had
-  // deselected every option in an all-selected-by-default facet, a state that can no
-  // longer occur. Kept as a named constant so the query `enabled:` flags stay readable.
-  const canFetch = true;
+  const debouncedQuery = useMemo(
+    () => Object.fromEntries(new URLSearchParams(debouncedParamsString).entries()),
+    [debouncedParamsString]
+  );
 
-  // Queries
-  const { data: dbStatus } = useQuery({
-    queryKey: ['health', debouncedParamsString],
-    queryFn: async () => {
-      const res = await fetch(`/api/health?${debouncedParamsString}`);
-      const status = await res.json();
-      return { total: status.total_records || 0, providers: status.by_provider || [], lastUpdated: status.last_updated || null };
-    },
-    enabled: canFetch,
-    placeholderData: keepPreviousData,
-  });
+  const dbStatus = useMemo(() => {
+    const status = queryHealthSnapshot(debouncedQuery);
+    return {
+      total: status.total_records || 0,
+      providers: status.by_provider || [],
+      lastUpdated: status.last_updated || null,
+    };
+  }, [debouncedQuery]);
 
-  const { data: rawProviderCounts } = useQuery({
-    queryKey: ['counts', debouncedParamsString],
-    queryFn: async () => {
-      const res = await fetch(`/api/pricing/counts?${debouncedParamsString}`);
-      return res.json();
-    },
-    enabled: canFetch,
-    placeholderData: keepPreviousData,
-  });
+  const rawProviderCounts = useMemo(
+    () => queryPricingCounts(debouncedQuery),
+    [debouncedQuery]
+  );
 
   const providerCounts = useMemo(() => {
-    if (!canFetch || !rawProviderCounts || !Array.isArray(rawProviderCounts)) return {};
     const map: Record<string, number> = {};
-    rawProviderCounts.forEach(r => { map[r.slug] = parseInt(r.count) || 0; });
+    rawProviderCounts.forEach(r => { map[r.slug] = r.count || 0; });
     return map;
-  }, [canFetch, rawProviderCounts]);
+  }, [rawProviderCounts]);
 
-  // Per-option counts shown beside each filter row. Each facet is counted with every
-  // other active filter applied but not its own, so the numbers answer "what would I
-  // get if I ALSO checked this?" rather than collapsing to zero once you narrow.
-  const { data: rawFacetCounts } = useQuery({
-    queryKey: ['facets', debouncedParamsString],
-    queryFn: async () => {
-      const res = await fetch(`/api/facets?${debouncedParamsString}`);
-      return res.json();
-    },
-    enabled: canFetch,
-    placeholderData: keepPreviousData,
-  });
-
-  const facetCounts = useMemo<Record<string, Record<string, number>>>(() => {
-    if (!rawFacetCounts || typeof rawFacetCounts !== 'object' || rawFacetCounts.error) return {};
-    return rawFacetCounts as Record<string, Record<string, number>>;
-  }, [rawFacetCounts]);
+  const facetCounts = useMemo<Record<string, Record<string, number>>>(
+    () => queryFacetCounts(debouncedQuery),
+    [debouncedQuery]
+  );
 
   // Flip isInitialFetch off once filter-aware counts first arrive
   useEffect(() => {
-    if (rawProviderCounts && Array.isArray(rawProviderCounts) && rawProviderCounts.length > 0) {
+    if (rawProviderCounts && rawProviderCounts.length > 0) {
       setIsInitialFetch(false);
     }
   }, [rawProviderCounts]);
 
   const pricingParamsString = useMemo(() => {
     const p = new URLSearchParams(debouncedParamsString);
-    p.append('provider', selectedProviders.join(','));
+    if (selectedProviders.length > 0) {
+      p.append('provider', selectedProviders.join(','));
+    }
     if (showAggregation) p.append('aggregate', 'true');
     return p.toString();
   }, [debouncedParamsString, selectedProviders, showAggregation]);
 
-  const { data: rawData, isFetching: loading } = useQuery({
-    queryKey: ['pricing', pricingParamsString],
-    queryFn: async () => {
-      const res = await fetch(`/api/pricing?${pricingParamsString}`);
-      if (!res.ok) throw new Error(`Server returned ${res.status}`);
-      const json = await res.json();
-      return Array.isArray(json) ? json : [];
-    },
-    enabled: canFetch,
-    placeholderData: keepPreviousData,
-  });
+  const pricingQuery = useMemo(
+    () => Object.fromEntries(new URLSearchParams(pricingParamsString).entries()),
+    [pricingParamsString]
+  );
+
+  const rawData = useMemo(
+    () => queryPricingRecords(pricingQuery) as PricingRecord[],
+    [pricingQuery]
+  );
+  const loading = false;
 
   const data = useMemo(() => {
-    if (!canFetch || !rawData || rawData.length === 0) return [];
+    if (!rawData || rawData.length === 0) return [];
     return [...rawData].sort((a, b) => {
       const key = sortConfig.key as string;
       const direction = sortConfig.direction;
@@ -577,7 +561,7 @@ export default function Dashboard() {
       if (valA > valB) return direction === 'asc' ? 1 : -1;
       return 0;
     });
-  }, [canFetch, rawData, sortConfig]);
+  }, [rawData, sortConfig]);
 
   const totalFilteredCount = useMemo(() => {
     // Additive filtering: an empty provider selection means "all providers", so sum
@@ -916,6 +900,27 @@ export default function Dashboard() {
         />
 
         <main className="flex-1 min-w-0 lg:overflow-hidden flex flex-col bg-[#f7f8ff] dark:bg-[#06060f]">
+          <div className="px-4 py-2 lg:px-6 border-b border-[#dde0f0] dark:border-[#1e1e38] bg-[#eef0fc]/60 dark:bg-[#0c0c1e] text-[11px] text-[#525252] dark:text-[#a3a3a3] flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <span>
+              The full Compare Cloud Costs — all providers, the AI Architect, and the MCP server — lives at{' '}
+              <a
+                href="https://comparecloudcosts.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#2563eb] dark:text-[#818cf8] hover:underline"
+              >
+                comparecloudcosts.com
+              </a>
+            </span>
+            <span className="flex items-center gap-3 text-[11px] font-medium">
+              <Link href="/categories" className="hover:text-black dark:hover:text-white transition-colors">
+                Categories
+              </Link>
+              <Link href="/providers" className="hover:text-black dark:hover:text-white transition-colors">
+                Providers
+              </Link>
+            </span>
+          </div>
           <ProviderCards
             // Hyperscalers first, then specialized, alphabetical within each —
             // see compareProvidersForDisplay. Copied before sorting so the
@@ -1082,12 +1087,6 @@ export default function Dashboard() {
           z-index: 20;
         }
       `}} />
-
-      <FeedbackToast
-        feature="product-filters"
-        active={hasActiveFilters && !loading}
-        context={activeProductType}
-      />
     </div>
   );
 }
