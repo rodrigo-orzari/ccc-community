@@ -32,20 +32,20 @@ export default function CategoriesPage() {
                 <Link
                   key={cat.id}
                   href={`/?product=${productParam}`}
-                  className="group border border-[#dde0f0] dark:border-[#1e1e38] rounded-lg p-4 bg-white dark:bg-[#0a0a18] hover:bg-[#f7f8ff] dark:hover:bg-[#10102a] transition-colors flex flex-col gap-2"
+                  className="group min-w-0 border border-[#dde0f0] dark:border-[#1e1e38] rounded-lg p-4 bg-[#e8eaf8] dark:bg-[#10102a] hover:border-[#2563eb]/50 transition-colors flex flex-col justify-between"
                   style={{ textDecoration: 'none' }}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 font-bold text-sm text-[#1a1a2e] dark:text-[#f7f8ff]">
-                      {Icon && <Icon size={16} />}
-                      {cat.label}
-                    </span>
-                    <span className="text-[11px] font-semibold text-[#2563eb] dark:text-[#818cf8] group-hover:underline">
-                      Explore →
-                    </span>
+                  <div>
+                    <div className="flex items-center gap-2 font-bold text-sm text-[#1a1a2e] dark:text-[#f7f8ff] mb-2">
+                      {Icon && <Icon size={16} className="text-[#1a1a2e] dark:text-[#f7f8ff] shrink-0" />}
+                      <span className="line-clamp-2 leading-snug">{cat.label}</span>
+                    </div>
+                    <div className="text-xs text-[#737373] dark:text-[#a3a3a3] tabular-nums mb-4">
+                      {cat.rowCount.toLocaleString()} SKUs · {cat.providerCount} providers
+                    </div>
                   </div>
-                  <div className="text-xs text-[#737373] dark:text-[#a3a3a3] tabular-nums">
-                    {cat.rowCount.toLocaleString()} SKUs · {cat.providerCount} providers
+                  <div className="mt-auto pt-3 border-t border-[#dde0f0] dark:border-[#1e1e38] flex items-center justify-between text-xs font-semibold text-[#2563eb] dark:text-[#818cf8]">
+                    <span>Explore Category →</span>
                   </div>
                 </Link>
               );
