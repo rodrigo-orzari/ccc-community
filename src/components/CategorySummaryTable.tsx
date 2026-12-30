@@ -39,13 +39,24 @@ export default function CategorySummaryTable({ data, activeProductType, loading 
   if (loading || rows.length === 0) return null;
 
   return (
-    <div className="mx-3 lg:mx-6 mt-3 mb-1 border border-[#dde0f0] dark:border-[#1e1e38] rounded overflow-hidden shrink-0">
+    <div
+      data-testid="cheapest-summary-table"
+      className="mx-3 lg:mx-6 mt-3 mb-1 border border-[#dde0f0] dark:border-[#1e1e38] rounded overflow-hidden shrink-0"
+    >
+      <div className="px-3 py-2 bg-[#f8fafc] dark:bg-[#0c0c1e] border-b border-[#dde0f0] dark:border-[#1e1e38] flex flex-wrap items-baseline justify-between gap-2">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#171717] dark:text-[#f7f8ff]">
+          Lowest Starting List Price per Provider
+        </span>
+        <span className="text-[10px] italic text-[#737373] dark:text-[#a3a3a3]">
+          Directional on-demand list prices only; excludes enterprise discounts, committed-use plans, and taxes.
+        </span>
+      </div>
       <table className="w-full text-xs border-collapse">
         <thead>
           <tr className="bg-[#eef0fc] dark:bg-[#0c0c1e] border-b border-[#dde0f0] dark:border-[#1e1e38]">
             <th className="text-left font-bold uppercase tracking-widest text-[10px] text-[#737373] px-3 py-2">Provider</th>
             <th className="text-left font-bold uppercase tracking-widest text-[10px] text-[#737373] px-3 py-2">Service</th>
-            <th className="text-right font-bold uppercase tracking-widest text-[10px] text-[#737373] px-3 py-2">Price (from)</th>
+            <th className="text-right font-bold uppercase tracking-widest text-[10px] text-[#737373] px-3 py-2">Starting Price</th>
           </tr>
         </thead>
         <tbody>

@@ -723,7 +723,7 @@ function TableRow({
             return (
               <span
                 title="Different pricing model — not comparable on a per-operation basis"
-                className="px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-widest bg-[#dde0f0] dark:bg-[#1e1e38] text-[#737373] dark:text-[#a3a3a3] border-[#dde0f0] dark:border-[#1e1e38]"
+                className="px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-widest bg-[#f0f9ff] dark:bg-[#0c4a6e]/40 text-[#0369a1] dark:text-[#bae6fd] border-[#bae6fd] dark:border-[#0284c7]/50"
               >
                 {label}
               </span>
@@ -735,7 +735,14 @@ function TableRow({
       {/* Source / Output Price */}
       {activeProductType === 'serverless' && (
         <td data-col="source" className="px-6 py-4 whitespace-nowrap text-center align-middle overflow-hidden">
-          <span className="px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-widest bg-[#dde0f0] dark:bg-[#1e1e38] text-[#737373] dark:text-[#a3a3a3] border-[#dde0f0] dark:border-[#1e1e38]">
+          <span
+            data-source-pill={record.data_source === 'static_config' ? 'static' : 'api'}
+            className={`px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-widest ${
+              record.data_source === 'static_config'
+                ? 'bg-[#fffbeb] dark:bg-[#78350f]/35 text-[#b45309] dark:text-[#fcd34d] border-[#fde68a] dark:border-[#b45309]/50'
+                : 'bg-[#ecfdf5] dark:bg-[#064e3b]/40 text-[#047857] dark:text-[#6ee7b7] border-[#a7f3d0] dark:border-[#065f46]'
+            }`}
+          >
             {record.data_source === 'static_config' ? 'Static' : 'API'}
           </span>
         </td>
@@ -749,7 +756,14 @@ function TableRow({
 
       {activeProductType !== 'serverless' && activeProductType !== 'ai' && (
         <td data-col="source" className="px-6 py-4 whitespace-nowrap text-center align-middle overflow-hidden">
-          <span className="px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-widest bg-[#dde0f0] dark:bg-[#1e1e38] text-[#737373] dark:text-[#a3a3a3] border-[#dde0f0] dark:border-[#1e1e38]">
+          <span
+            data-source-pill={record.data_source === 'static_config' ? 'static' : 'api'}
+            className={`px-2 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-widest ${
+              record.data_source === 'static_config'
+                ? 'bg-[#fffbeb] dark:bg-[#78350f]/35 text-[#b45309] dark:text-[#fcd34d] border-[#fde68a] dark:border-[#b45309]/50'
+                : 'bg-[#ecfdf5] dark:bg-[#064e3b]/40 text-[#047857] dark:text-[#6ee7b7] border-[#a7f3d0] dark:border-[#065f46]'
+            }`}
+          >
             {record.data_source === 'static_config' ? 'Static' : 'API'}
           </span>
         </td>

@@ -111,7 +111,9 @@ export default function ChartsView({ data, activeProductType }: ChartsViewProps)
         <div className="bg-white dark:bg-[#000000] border border-[#e5e5e5] dark:border-[#262626] rounded-xl p-6 shadow-sm">
           <div className="mb-6">
             <h2 className="text-lg font-bold text-black dark:text-white">Lowest Entry Price by Provider</h2>
-            <p className="text-xs text-[#737373]">Comparing the cheapest available option from each provider for your current filters.</p>
+            <p className="text-xs text-[#737373]" data-testid="charts-cheapest-caveat">
+              Comparing the lowest on-demand list price from each provider for your current filters. Directional list rates only; excludes enterprise discounts, committed-use plans, and taxes.
+            </p>
           </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
