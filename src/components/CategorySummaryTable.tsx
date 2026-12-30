@@ -33,7 +33,12 @@ export default function CategorySummaryTable({ data, activeProductType, loading 
     return providers
       .filter(p => !p.soon)
       .map(p => ({ provider: p, record: cheapestByProvider.get(p.id) || cheapestByProvider.get(p.name.toLowerCase()) }))
-      .filter(r => r.record);
+      .filter((r): r is { provider: (typeof providers)[number]; record: PricingRecord } => Boolean(r.record))
+      .sort((a, b) => {
+        const priceDiff = parseFloat(a.record.price_per_unit) - parseFloat(b.record.price_per_unit);
+        if (Number.isFinite(priceDiff) && priceDiff !== 0) return priceDiff;
+        return a.provider.name.localeCompare(b.provider.name);
+      });
   }, [data, providers]);
 
   if (loading || rows.length === 0) return null;
