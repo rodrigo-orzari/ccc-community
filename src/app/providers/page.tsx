@@ -84,6 +84,18 @@ export default function ProvidersPage() {
               );
             })}
           </div>
+          <div
+            data-showing-bottom="true"
+            data-showing-align="right"
+            className="pt-3 mt-6 border-t border-[#dde0f0] dark:border-[#1e1e38] flex items-center justify-end"
+          >
+            <span
+              data-testid="providers-bottom-showing"
+              className="text-xs font-medium text-[var(--muted)] tabular-nums"
+            >
+              Showing {providers.length} of {providers.length} providers
+            </span>
+          </div>
         </main>
         <Footer />
       </div>
