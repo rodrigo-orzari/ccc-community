@@ -944,6 +944,25 @@ export default function Dashboard() {
               </Link>
             </span>
           </div>
+          <div
+            data-testid="provider-tiles-header"
+            className="px-4 sm:px-6 lg:px-8 pt-4 pb-2 bg-white dark:bg-[#000000] space-y-1 border-t border-[#dde0f0] dark:border-[#1e1e38]"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-sm font-bold tracking-tight text-[#171717] dark:text-[#f7f8ff]">
+                Lowest Starting Rates &amp; Providers
+              </h2>
+              <span className="text-[11px] text-[#525252] dark:text-[#a3a3a3]">
+                Select any provider tile to isolate its catalog rows below.
+              </span>
+            </div>
+            <p
+              data-testid="provider-tiles-caveat"
+              className="text-[11px] italic text-[#525252] dark:text-[#a3a3a3] leading-snug"
+            >
+              Caveat: Lowest and starting rates are directional on-demand list prices only and exclude enterprise discounts, committed-use plans, spot rates, and taxes.
+            </p>
+          </div>
           <ProviderCards
             // Hyperscalers first, then specialized, alphabetical within each —
             // see compareProvidersForDisplay. Copied before sorting so the
