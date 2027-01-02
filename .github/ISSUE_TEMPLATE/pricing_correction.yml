@@ -1,0 +1,16 @@
+name: Pricing correction
+description: Report an incorrect or stale price
+labels: [pricing]
+body:
+  - type: input
+    id: provider
+    attributes: {label: Provider / category / region / SKU}
+    validations: {required: true}
+  - type: input
+    id: source
+    attributes: {label: Public vendor source URL, description: Prices must be captured from public vendor sources}
+    validations: {required: true}
+  - type: textarea
+    id: detail
+    attributes: {label: Shown value vs source value, date observed}
+    validations: {required: true}
